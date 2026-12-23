@@ -86,7 +86,7 @@ const icon='<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMA
 const $=i=>document.getElementById(i), q=$('q'), list=$('list'), chips=$('chips');
 let cur='todos';
 const count=k=>P.filter(p=>p[0]===k).length;
-chips.innerHTML=[['todos','Todos',P.length],...R.map(([k,n])=>[k,n,count(k)])].map(([k,n,c])=>`<button data-k="${k}" aria-pressed="false">${esc(n)}<span>${c}</span></button>`).join('');
+chips.innerHTML=[['todos','Todos',P.length],...R.filter(([k])=>count(k)>0).map(([k,n])=>[k,n,count(k)])].map(([k,n,c])=>`<button data-k="${k}" aria-pressed="false">${esc(n)}<span>${c}</span></button>`).join('');
 const foto=p=>IMG[p[1]]?`<div class="foto has"><img src="${IMG[p[1]]}" alt="${esc(p[2])}" width="112" height="112" loading="lazy"></div>`:`<div class="foto">${icon}<span>Foto</span></div>`;
 const card=p=>`<article class="card">${foto(p)}<div><h3>${esc(p[2])}</h3><p class="det">${esc(det[p[0]])}</p><div class="precio">${p[3]==null?'<span class="c">Consultar precio</span>':`<b>${fmt(p[3])}</b><small>${p[4]==='u'?'por unidad':'por kilo'}</small>`}</div></div></article>`;
 function draw(){

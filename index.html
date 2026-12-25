@@ -112,7 +112,7 @@ function draw(){
 let porClick=false;
 function irAlInicio(){const nav=document.querySelector('nav');const y=list.getBoundingClientRect().top+scrollY-nav.offsetHeight-8;scrollTo({top:Math.max(0,y),behavior:'auto'});}
 function go(k){cur=names[k]?k:'todos';draw();if(porClick){porClick=false;irAlInicio();}}
-chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;porClick=true;if(location.hash!=='#'+k)location.hash=k;else go(k);b.scrollIntoView({inline:'nearest',block:'nearest'})});
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k===cur?'todos':b.dataset.k;porClick=true;if(location.hash!=='#'+k)location.hash=k;else go(k);b.scrollIntoView({inline:'nearest',block:'nearest'})});
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 q.addEventListener('input',draw);
 $('qx').addEventListener('click',()=>{q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));q.focus();});

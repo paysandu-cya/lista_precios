@@ -63,15 +63,16 @@ nav button:focus-visible{outline:3px solid var(--ora);outline-offset:2px}
 .promo button:focus-visible,.pista:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .pista{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;--m:clamp(16px,3vw,32px);margin:0 calc(-1*var(--m));padding:0 var(--m);scroll-padding:0 var(--m)}
 .pista::-webkit-scrollbar{display:none}
-.slide{flex:0 0 min(86%,340px);scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.cab{position:relative;flex:1 0 132px;background:#fff}
+.slide{flex:0 0 min(86%,340px);scroll-snap-align:start;scroll-snap-stop:always;height:304px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.cab{position:relative;height:50%;background:#fff}
 .cab img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
-.cab::after{content:"";position:absolute;inset:0 0 -1px;background:linear-gradient(180deg,rgba(56,56,56,0) 40%,rgba(56,56,56,.28) 55%,rgba(56,56,56,.72) 70%,rgba(56,56,56,.95) 82%,var(--card) 90%)}
+.cab::after{content:"";position:absolute;inset:0 0 -1px;background:linear-gradient(180deg,rgba(56,56,56,0) 40%,rgba(56,56,56,.28) 55%,rgba(56,56,56,.72) 74%,rgba(56,56,56,.95) 90%,var(--card) 100%)}
 .cab.sin{background:#555}
-.cab.sin img{width:92px;height:92px;inset:calc(50% - 58px) auto auto calc(50% - 46px);object-fit:contain;opacity:.55}
-.txt{position:relative;margin-top:-22px;padding:0 16px 14px;flex:none}
-.slide h3{font-size:22px}
-.slide .det{font-size:14px;margin:4px 0 8px;line-height:1.4}
+.cab.sin img{width:92px;height:92px;inset:calc(50% - 50px) auto auto calc(50% - 46px);object-fit:contain;opacity:.55}
+.txt{height:50%;padding:4px 16px 0}
+.slide h3{font-size:22px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slide .det{font-size:14px;height:60px;overflow:hidden;margin:4px 0 8px;line-height:20px}
+.slide .mas{color:var(--yel);font-weight:600;white-space:nowrap}
 .slide .precio b{font-size:30px;color:var(--yel)}
 .slide .precio small{font-size:13px}
 .puntos{display:flex;justify-content:center}
@@ -162,6 +163,18 @@ if(promos.length){
   const pista=$('pista'), puntos=$('puntos'), n=promos.length;
   pista.innerHTML=promos.map(slide).join('');
   puntos.innerHTML=promos.map((p,i)=>`<button type="button" aria-label="Ver ${esc(p[2])}"></button>`).join('');
+  // descripción de hasta 3 renglones; si no entra, se corta con "… ver más"
+  const dets=[...pista.querySelectorAll('.det')], textos=dets.map(d=>d.textContent);
+  const recortar=()=>dets.forEach((d,i)=>{
+    if(!d.clientWidth)return;
+    d.textContent=textos[i];
+    if(d.scrollHeight<=d.clientHeight+1)return;
+    const w=textos[i].split(' ');let a=1,b=w.length-1;
+    const pone=n=>{d.textContent=w.slice(0,n).join(' ').replace(/[\s,;:.]+$/,'')+'… ';const m=document.createElement('span');m.className='mas';m.textContent='ver más';d.append(m)};
+    while(a<b){const c=(a+b+1)>>1;pone(c);if(d.scrollHeight<=d.clientHeight+1)a=c;else b=c-1}
+    pone(a);
+  });
+  recortar();addEventListener('resize',recortar);document.fonts?.ready.then(recortar);q.addEventListener('input',()=>{if(!q.value.trim())recortar()});
   const maxi=()=>pista.scrollWidth-pista.clientWidth;
   const paso=()=>pista.children[0].offsetWidth+14, actual=()=>Math.round(pista.scrollLeft/paso());
   const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;

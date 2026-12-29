@@ -192,12 +192,12 @@ main{padding:28px 0 56px}
 .ficha .quien h2{font-size:30px;line-height:1.15}
 .quien h2 span{display:block;font-size:clamp(16px,5.2vw,20px);font-weight:500;line-height:1.25}
 @media (max-width:350px){.quien img{width:60px;height:60px}}
-.estado{display:flex;align-items:baseline;gap:10px;margin:18px 0 0;font-weight:600}
+.estado{position:relative;padding-left:20px;margin:18px 0 0;font-weight:600}
 .estado[hidden]{display:none}
-.estado::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:#b0b0b0}
+.estado::before{content:"";position:absolute;left:0;top:calc(.5lh - 5px);width:10px;height:10px;border-radius:50%;background:#b0b0b0}
 .estado.si::before{background:#5fd38a}
-.estado b{font-weight:600;white-space:nowrap}
-.estado span{color:var(--mut);font-weight:400}
+.estado b{display:inline-block;font-weight:600;white-space:nowrap;margin-right:6px}
+.estado span{display:inline-block;color:var(--mut);font-weight:400}
 .datos .lugar{margin:14px 0 0}
 .datos .lugar li{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:16px;line-height:24px;color:var(--ink)}
 .datos .lugar li::before{content:none}
@@ -330,16 +330,18 @@ const local=$('local');
 const HORAS=[['Lunes a viernes',[1,2,3,4,5],8,20],['Sábado',[6],8,13],['Domingo',[0],9,14]];
 // feriados no laborables (mes-día): no hay un horario confirmado, así que se pide consultar en lugar de decir abierto o cerrado
 const FERIADOS=['1-1','5-1','7-18','8-25','12-25'];
+// días que no son feriado pero pueden tener otro horario: también se pide consultar
+const ESPECIALES={'12-24':'24 de diciembre','12-31':'31 de diciembre'};
 function verHorario(){
   // siempre con la hora de Montevideo, aunque el teléfono tenga otra
   const x=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Montevideo',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(p=>[p.type,+p.value]));
-  const dia=n=>{const f=new Date(Date.UTC(x.year,x.month-1,x.day+n)),d=f.getUTCDay();return {d,feriado:FERIADOS.includes(f.getUTCMonth()+1+'-'+f.getUTCDate()),h:HORAS.find(h=>h[1].includes(d))}};
+  const dia=n=>{const f=new Date(Date.UTC(x.year,x.month-1,x.day+n)),d=f.getUTCDay();k=f.getUTCMonth()+1+'-'+f.getUTCDate();return {d,fecha:FERIADOS.includes(k)?'feriado':ESPECIALES[k],h:HORAS.find(h=>h[1].includes(d))}};
   const hoy=dia(0),sig=dia(1),ahora=x.hour+x.minute/60,e=$('estado');let si=false,t,m;
-  if(hoy.feriado){t='Hoy es feriado';m='Consultá el horario'}
+  if(hoy.fecha){t=`Hoy es ${hoy.fecha}`;m='Consultá el horario'}
   else if(ahora>=hoy.h[2]&&ahora<hoy.h[3]){si=true;t='Abierto';m=`Cierra a las ${hoy.h[3]} hs`}
-  else{t='Cerrado';m=ahora<hoy.h[2]?`Abre hoy a las ${hoy.h[2]} hs`:sig.feriado?'Mañana es feriado: consultá el horario':`Abre mañana a las ${sig.h[2]} hs`}
+  else{t='Cerrado';m=ahora<hoy.h[2]?`Abre hoy a las ${hoy.h[2]} hs`:sig.fecha?`Mañana es ${sig.fecha}: consultá el horario`:`Abre mañana a las ${sig.h[2]} hs`}
   e.className='estado'+(si?' si':'');e.innerHTML=`<b>${t}</b> <span>${m}</span>`;e.hidden=false;
-  $('horas').innerHTML=HORAS.map(h=>`<div${h===hoy.h&&!hoy.feriado?' class="hoy"':''}><dt>${h[0]}</dt><dd>${h[2]} a ${h[3]} hs</dd></div>`).join('');
+  $('horas').innerHTML=HORAS.map(h=>`<div${h===hoy.h&&!hoy.fecha?' class="hoy"':''}><dt>${h[0]}</dt><dd>${h[2]} a ${h[3]} hs</dd></div>`).join('');
 }
 $('info').onclick=()=>{if(local.open)return;try{verHorario()}catch{}local.showModal();local.scrollTop=0;document.documentElement.style.overflow='hidden';try{history.pushState({local:1},'')}catch{}};
 $('localX').onclick=()=>local.close();

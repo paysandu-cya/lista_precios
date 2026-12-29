@@ -228,7 +228,7 @@ function buscar(txt){
 }
 const fmt=n=>'$ '+n.toLocaleString('es-UY',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2});
 // los precios van siempre por kilo, como en la planilla; los que ahí tienen en_gramos TRUE llevan "g" y se muestran por 100 g
-const cien=p=>p[4]==='g', monto=p=>fmt(cien(p)?p[3]/10:p[3]), unidad=p=>p[4]==='u'?'por unidad':cien(p)?'100g':'/kg';
+const cien=p=>p[4]==='g', monto=p=>fmt(cien(p)?p[3]/10:p[3]), unidad=p=>p[4]==='u'?'por unidad':cien(p)?'/100g':'/kg';
 const icon='<img src="img/favicon-4f0873ab.png" alt="" width="64" height="64">';
 const $=i=>document.getElementById(i), q=$('q'), list=$('list'), chips=$('chips');
 const count=k=>P.filter(p=>p[0]===k).length;

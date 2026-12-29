@@ -3,7 +3,8 @@
 
 Uso: python3 herramientas/actualizar_precios.py valores.json [--simular] [--aceptar CODIGO ...]
 valores.json: respuesta de la lectura A1:I1000 de la planilla ({"values": [[...], ...]}).
---aceptar: publica un precio frenado por salto grande, ya confirmado por el dueño.
+--aceptar: publica un precio con salto grande o un nombre muy distinto que quedó frenado, ya confirmado por el dueño.
+Pasa a la web precios, unidades, descripciones, promociones, bajas y cambios de nombre o de categoría.
 Imprime un JSON: publicados, frenados (queda lo que ya estaba en la web) y pendientes.
 Sale con código 2, sin tocar nada, si la planilla no se puede leer con confianza.
 """
@@ -13,6 +14,9 @@ from pathlib import Path
 SALTO = 0.40
 MINIMO, MAXIMO = 10, 20000
 COLUMNAS = ["Categoría", "Código", "Producto", "Precio", "is_activated", "is_promo", "promo_posición", "descripción"]
+# categoría de la planilla -> sección de la web, cuando no se llaman igual
+CATEGORIAS = {"FRESCA": "vaca", "LÍNEA PREMIUM": "premium"}
+MAX_NOMBRES = 10  # más cambios de nombre o categoría juntos que esto parecen filas corridas: se frenan todos
 GRAMOS = "en_gramos"  # columna I: TRUE = la web muestra el precio por 100 g; FALSE = por kilo (o por unidad)
 HTML = Path(__file__).resolve().parent.parent / "index.html"
 
@@ -35,6 +39,48 @@ def precio(txt):
     if re.fullmatch(r"\d{1,3}(\.\d{3})+", t):
         t = t.replace(".", "")
     return int(t) if re.fullmatch(r"\d+", t) else None
+
+
+def nombre(txt):
+    """La planilla va en mayúsculas; la web no: "AGUJA DE NOVILLO C/HUESO" -> "Aguja de Novillo c/Hueso"."""
+    ps = re.sub(r"\b(\d+)\s*kg?\b", r"\1 kg", " ".join(txt.split()), flags=re.I).lower().split(" ")
+    chicas = {"de", "del", "y", "con", "sin", "en", "al", "a", "x", "kg"}
+    sale = []
+    for i, w in enumerate(ps):
+        if i and (w in chicas or (w in {"el", "la", "los", "las"} and ps[i - 1] in chicas)):
+            sale.append(w)
+        elif re.match(r"[cs]/.", w):
+            sale.append(w[:2] + w[2:].capitalize())
+        else:
+            sale.append(w.capitalize())
+    return " ".join(sale)
+
+
+def palabras(txt):
+    return {w for w in re.findall(r"\w+", txt.lower()) if len(w) > 3}
+
+
+def cambios_de_nombre(D, hoja, repetidos, aceptar):
+    """Devuelve ([(producto, nombre nuevo o None, sección nueva o None)], [frenados])."""
+    secciones = {n.upper(): k for k, n in D["rubros"]} | CATEGORIAS
+    cambios, frenados = [], []
+    for p in D["p"]:
+        f = hoja.get(p[1])
+        if not f or p[1] in repetidos:
+            continue
+        n, k = nombre(f[2]), secciones.get(f[0].upper())
+        if not n:
+            frenados.append(f"{p[2]}: el nombre está vacío en la planilla")
+            n = p[2]
+        elif n.lower() != p[2].lower() and not palabras(n) & palabras(p[2]) and p[1] not in aceptar:
+            frenados.append(f"{p[2]} (código {p[1]}): en la planilla dice '{n}', parece otro producto; en la web sigue igual")
+            n = p[2]
+        if k is None:
+            frenados.append(f"{p[2]}: la categoría '{f[0]}' no existe en la web; sigue donde estaba")
+        cambia_n, cambia_k = n.lower() != p[2].lower(), k is not None and k != p[0]
+        if cambia_n or cambia_k:
+            cambios.append((p, n if cambia_n else None, k if cambia_k else None))
+    return cambios, frenados
 
 
 def main():
@@ -90,6 +136,18 @@ def main():
     for c in bajas:
         publicados.append(f"{web[c][2]}: se quitó de la web (desactivado)")
     D["p"] = [p for p in D["p"] if p[1] not in bajas]
+
+    cambios, dudosos = cambios_de_nombre(D, hoja, repetidos, a.aceptar)
+    if len(cambios) + len(dudosos) > MAX_NOMBRES:
+        frenados.append(f"{len(cambios) + len(dudosos)} productos con otro nombre o categoría de golpe: no se cambió ninguno")
+        cambios, dudosos = [], []
+    frenados += dudosos
+    titulo = dict(D["rubros"])
+    for p, n, k in cambios:
+        partes = ([f"ahora se llama {n}"] if n else []) + ([f"pasa de {titulo[p[0]]} a {titulo[k]}"] if k else [])
+        texto = f"{p[2]} (código {p[1]}): " + " y ".join(partes)
+        p[2], p[0] = n or p[2], k or p[0]
+        publicados.append(texto)
 
     for p in D["p"]:
         c = p[1]

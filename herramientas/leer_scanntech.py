@@ -34,6 +34,15 @@ def abrir(ruta):
     return datos, m[1]
 
 
+def precio_planilla(txt):
+    """Precio que ya tiene la planilla ("1.019", "$ 449,50", "449.5"), o None si está vacío o no se entiende."""
+    t = re.sub(r"[$\s]", "", txt)
+    if re.fullmatch(r"\d{1,3}(\.\d{3})+(,\d+)?", t):
+        t = t.replace(".", "")
+    t = t.replace(",", ".")
+    return float(t) if re.fullmatch(r"\d+(\.\d+)?", t) and float(t) > 0 else None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("listado")
@@ -85,8 +94,13 @@ def main():
                 sin_datos.append(f"{f[2]} (código {c})")
             continue
         p, moneda = pos[c][7], pos[c][6]
-        t = re.sub(r"[$.\s]", "", f[3])
-        viejo = int(t) if t.isdigit() else None
+        viejo = precio_planilla(f[3])
+        if viejo is not None and viejo.is_integer():
+            viejo = int(viejo)
+        if cods.count(c) > 1:
+            if activo:
+                frenados.append(f"{f[2]} (código {c}): el código está repetido en la planilla; sigue $ {f[3] or '-'}")
+            continue
         if c in repetidos or moneda != "PESO" or not isinstance(p, (int, float)) or not MINIMO <= p <= MAXIMO:
             if activo:
                 frenados.append(f"{f[2]} (código {c}): el listado no trae un precio claro ({p}); sigue $ {f[3] or '-'}")
@@ -94,7 +108,11 @@ def main():
         nuevo = int(p + 0.5)
         if nuevo == viejo:
             continue
-        if viejo and abs(nuevo - viejo) / viejo > SALTO:
+        if viejo is None:
+            if activo:
+                frenados.append(f"{f[2]} (código {c}): la planilla no tiene un precio claro ('{f[3]}') para comparar; el listado dice $ {nuevo}")
+            continue
+        if abs(nuevo - viejo) / viejo > SALTO:
             if activo:
                 frenados.append(f"{f[2]} (código {c}): pasa de $ {viejo} a $ {nuevo}, un salto de {abs(nuevo - viejo) / viejo:.0%}; sigue $ {viejo}")
             continue

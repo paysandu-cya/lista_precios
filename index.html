@@ -224,14 +224,16 @@ function buscar(txt){
   // si alguna palabra no está en ningún lado, probar con las otras, solo en el nombre del producto
   return {items:P.filter(p=>ws.some(w=>w.length>3&&norm(p[2]).includes(w))),parecido:true};
 }
-const fmt=n=>'$ '+n.toLocaleString('es-UY');
+const fmt=n=>'$ '+n.toLocaleString('es-UY',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2});
+// los datos van siempre por kilo, como en la planilla; en fiambres y quesos se muestra el precio de 100 g
+const cien=p=>p[0]==='fiambres'&&p[4]!=='u', monto=p=>fmt(cien(p)?p[3]/10:p[3]), unidad=p=>p[4]==='u'?'por unidad':cien(p)?'por 100 g':'por kilo';
 const icon='<img src="img/favicon-4f0873ab.png" alt="" width="64" height="64">';
 const $=i=>document.getElementById(i), q=$('q'), list=$('list'), chips=$('chips');
 const count=k=>P.filter(p=>p[0]===k).length;
 const foto=p=>IMG[p[1]]?`<div class="foto has"><img src="${IMG[p[1]]}" alt="${esc(p[2])}" width="92" height="92" loading="lazy"></div>`:`<div class="foto">${icon}<span>Foto</span></div>`;
 // en la lista solo va la descripción propia; el texto general del rubro (det) queda para promociones y ficha
 const propia=p=>{const t=(desc[p[1]]||'').trim();return t?`<p class="det">${esc(t)}</p>`:''};
-const card=p=>`<article class="card">${foto(p)}<div><h3>${esc(p[2])}</h3>${propia(p)}<div class="precio">${p[3]==null?'<span class="c">Consultar precio</span>':`<b>${fmt(p[3])}</b><small>${p[4]==='u'?'por unidad':'por kilo'}</small>`}</div></div></article>`;
+const card=p=>`<article class="card">${foto(p)}<div><h3>${esc(p[2])}</h3>${propia(p)}<div class="precio">${p[3]==null?'<span class="c">Consultar precio</span>':`<b>${monto(p)}</b><small>${unidad(p)}</small>`}</div></div></article>`;
 // carrusel: códigos con is_promo = TRUE, en el orden de promo_posición (D.promo). El precio y la descripción salen del mismo producto de la lista
 const promos=(D.promo||[]).map(c=>P.find(p=>p[1]===c)).filter(Boolean);
 let secciones=[],activo=null,fijo='';
@@ -285,13 +287,13 @@ rubros.addEventListener('close',()=>{document.documentElement.style.overflow='';
 addEventListener('popstate',()=>{if(rubros.open)rubros.close()});
 q.addEventListener('input',()=>{draw();if(q.value.trim())scrollTo(0,0)});
 $('qx').addEventListener('click',()=>{q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));q.focus();});
-addEventListener('claude:export',e=>e.detail.setRows('#list',P.map(p=>({Rubro:names[p[0]],Producto:p[2],Precio:p[3]==null?'Consultar':fmt(p[3]),Unidad:p[4]==='u'?'por unidad':'por kilo'}))));
+addEventListener('claude:export',e=>e.detail.setRows('#list',P.map(p=>({Rubro:names[p[0]],Producto:p[2],Precio:p[3]==null?'Consultar':monto(p),Unidad:unidad(p)}))));
 draw();if(location.hash)setTimeout(()=>irA(location.hash.slice(1)),0);
 if(promos.length){
   // foto apaisada para el carrusel, si el producto la tiene
   const ANCHA={"122":"img/122-fda38202.jpg"};
   for(const k of PACKS)ANCHA[k]="img/packs-9b6ff72f.jpg";
-  const slide=p=>{const f=ANCHA[p[1]]||IMG[p[1]];return `<article class="slide" role="button" tabindex="0" aria-haspopup="dialog">${f?`<div class="cab"><img src="${f}" alt="${esc(p[2])}"></div>`:`<div class="cab sin">${icon}</div>`}<div class="txt"><h3>${esc(p[2])}</h3><p class="det">${esc((desc[p[1]]||'').trim()||det[p[0]])}</p><div class="precio">${p[3]==null?'<span class="c">Consultar precio</span>':`<b>${fmt(p[3])}</b><small>${p[4]==='u'?'por unidad':'por kilo'}</small>`}</div></div></article>`};
+  const slide=p=>{const f=ANCHA[p[1]]||IMG[p[1]];return `<article class="slide" role="button" tabindex="0" aria-haspopup="dialog">${f?`<div class="cab"><img src="${f}" alt="${esc(p[2])}"></div>`:`<div class="cab sin">${icon}</div>`}<div class="txt"><h3>${esc(p[2])}</h3><p class="det">${esc((desc[p[1]]||'').trim()||det[p[0]])}</p><div class="precio">${p[3]==null?'<span class="c">Consultar precio</span>':`<b>${monto(p)}</b><small>${unidad(p)}</small>`}</div></div></article>`};
   const pista=$('pista'), puntos=$('puntos'), n=promos.length;
   pista.innerHTML=promos.map(slide).join('');
   puntos.innerHTML=promos.map((p,i)=>`<button type="button" aria-label="Ver ${esc(p[2])}"></button>`).join('');
@@ -319,7 +321,7 @@ if(promos.length){
   };
   const abrir=p=>{
     const f=GRANDE[p[1]]||IMG[p[1]];
-    fichaC.innerHTML=(f?`<div class="cab"><img src="${f}" alt="${esc(p[2])}"></div>`:`<div class="cab sin">${icon}</div>`)+`<div class="cuerpo"><h2 id="fichaT">${esc(p[2])}</h2><div class="precio">${p[3]==null?'<span class="c">Consultar precio</span>':`<b>${fmt(p[3])}</b><small>${p[4]==='u'?'por unidad':'por kilo'}</small>`}</div><div class="lista" tabindex="0">${detalle((desc[p[1]]||'').trim()||det[p[0]])}</div></div>`;
+    fichaC.innerHTML=(f?`<div class="cab"><img src="${f}" alt="${esc(p[2])}"></div>`:`<div class="cab sin">${icon}</div>`)+`<div class="cuerpo"><h2 id="fichaT">${esc(p[2])}</h2><div class="precio">${p[3]==null?'<span class="c">Consultar precio</span>':`<b>${monto(p)}</b><small>${unidad(p)}</small>`}</div><div class="lista" tabindex="0">${detalle((desc[p[1]]||'').trim()||det[p[0]])}</div></div>`;
     clearInterval(reloj);ficha.showModal();const li=fichaC.querySelector('.lista'), hay=()=>li.classList.toggle('hay',li.scrollHeight-li.scrollTop-li.clientHeight>4);li.onscroll=hay;hay();document.documentElement.style.overflow='hidden';
     try{history.pushState({ficha:1},'')}catch{}
   };

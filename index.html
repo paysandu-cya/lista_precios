@@ -42,8 +42,12 @@ header .wrap{display:flex;gap:12px;align-items:center;padding-top:8px;padding-bo
 .inicio{flex:none;width:48px;height:48px;padding:0;border:0;background:none;cursor:pointer;border-radius:50%}
 .inicio img{width:48px;height:48px;display:block}
 .inicio:focus-visible{outline:3px solid var(--yel);outline-offset:1px}
+.infob{flex:none;width:48px;height:48px;margin-right:-8px;padding:0;border:0;background:none;color:#fff;display:grid;place-items:center;cursor:pointer;border-radius:50%;-webkit-tap-highlight-color:transparent}
+.infob:hover{color:var(--yel)}
+.infob:focus-visible{outline:3px solid var(--yel);outline-offset:-2px}
 .search{position:relative;display:block;flex:1}
 .search input{width:100%;font-size:16px;padding:14px 54px 14px 46px;border-radius:12px;border:2px solid #fff;background:#fff;color:#1a1a1a;min-height:48px}
+.search input:placeholder-shown{padding-right:10px}
 .search input:focus{outline:3px solid var(--yel);outline-offset:2px;border-color:var(--yel)}
 .search>svg{position:absolute;left:15px;top:50%;translate:0 -50%;color:var(--ora)}
 .search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
@@ -79,6 +83,7 @@ nav button:focus-visible{outline:3px solid var(--yel);outline-offset:-3px}
 <button type="button" class="inicio" id="inicio" aria-label="Volver al inicio"><img src="img/logo-f6a6ee4c.png" alt="Carnes y Alimentos Paysandú" width="48" height="48"></button>
 <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
 <input id="q" type="search" placeholder="Buscar producto" aria-label="Buscar producto" autocomplete="off"><button type="button" id="qx" aria-label="Borrar búsqueda" title="Borrar búsqueda" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></label>
+<button type="button" class="infob" id="info" aria-haspopup="dialog" aria-label="Información del local: dirección, horarios y teléfono"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6"/><path d="M12 7.200v.01" stroke-width="2.800"/></svg></button>
 </div></header>
 <nav aria-label="Secciones"><div class="wrap"><button type="button" id="menu" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Secciones</button><div id="chips"></div></div></nav></div>
 <style>
@@ -123,6 +128,10 @@ nav button:focus-visible{outline:3px solid var(--yel);outline-offset:-3px}
 .ficha li{position:relative;padding:3px 0 3px 20px;font-size:15px;line-height:20px;color:#dcdcdc}
 .ficha li::before{content:"";position:absolute;left:2px;top:9px;width:8px;height:8px;border-radius:50%;background:var(--ora)}
 .ficha li b{color:var(--ink);font-weight:600}
+.ficha.local{height:fit-content;max-height:calc(100dvh - 64px);overflow:auto;overscroll-behavior:contain}
+.ficha.local .logo{display:block;width:112px;height:112px;margin:28px auto 4px}
+.ficha.local .datos{margin:0;padding:8px 24px 28px}
+.ficha.local .datos .llamar{max-width:none}
 .ficha .cerrar{position:absolute;right:12px;top:12px;z-index:2;width:44px;height:44px;padding:0;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(25,25,25,.82);color:#fff;display:grid;place-items:center;cursor:pointer}
 .ficha .cerrar:hover{background:var(--ora)}
 .ficha .cerrar:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
@@ -139,6 +148,7 @@ nav button:focus-visible{outline:3px solid var(--yel);outline-offset:-3px}
 <div class="puntos" id="puntos"></div>
 </section>
 <dialog class="ficha" id="ficha" aria-labelledby="fichaT"><button type="button" class="cerrar" id="fichaX" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button><div class="rueda" id="fichaC"></div></dialog>
+<dialog class="ficha local" id="local" aria-labelledby="localT"><button type="button" class="cerrar" id="localX" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button><img class="logo" src="img/logo-f6a6ee4c.png" alt="" width="112" height="112"><div class="datos" id="localC"></div></dialog>
 <dialog class="rubros" id="rubros" aria-labelledby="rubrosT"><h2 id="rubrosT">Secciones</h2><button type="button" class="cerrar" id="rubrosX" aria-label="Cerrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button><div id="rubrosL"></div></dialog>
 
 <style>
@@ -278,6 +288,14 @@ addEventListener('scroll',marcarSeccion,{passive:true});
 for(const e of ['wheel','touchmove','keydown','mousedown'])addEventListener(e,()=>{fijo=''},{passive:true});
 addEventListener('hashchange',()=>irA(location.hash.slice(1)));
 $('inicio').onclick=()=>{limpiar();irA('promo');scrollTo(0,0)};
+// botón "i" del encabezado: abre una ventana con los mismos datos de la sección Info del pie (se copian de ahí, se editan en un solo lugar)
+const local=$('local');
+$('localC').innerHTML=$('r-info').innerHTML.replace('id="datosT"','id="localT"');
+$('info').onclick=()=>{local.showModal();local.scrollTop=0;document.documentElement.style.overflow='hidden';try{history.pushState({local:1},'')}catch{}};
+$('localX').onclick=()=>local.close();
+local.addEventListener('click',e=>{if(e.target===local)local.close()});
+local.addEventListener('close',()=>{document.documentElement.style.overflow='';try{if(history.state?.local)history.back()}catch{}});
+addEventListener('popstate',()=>{if(local.open)local.close()});
 const rubros=$('rubros');let destino='';
 const fila=(k,n,c,img)=>`<button type="button" data-k="${k}">${img}<span>${esc(n)}</span><small>${c?`${c} producto${c>1?'s':''}`:''}</small></button>`;
 $('rubrosL').innerHTML=(promos.length?fila('promo','Promociones',promos.length,IMG[promos[0][1]]?`<img src="${IMG[promos[0][1]]}" alt="" loading="lazy">`:icon):'')+R.filter(([k])=>count(k)).map(([k,n])=>{const f=P.find(p=>p[0]===k&&IMG[p[1]]);return fila(k,n,count(k),f?`<img src="${IMG[f[1]]}" alt="" loading="lazy">`:icon)}).join('')+fila('info','Info',0,icon);
@@ -338,7 +356,7 @@ if(promos.length){
   const ir=i=>pista.scrollTo({left:((i+n)%n)*paso(),behavior:quieto?'auto':'smooth'});
   const marcar=()=>{const a=actual();[...puntos.children].forEach((b,i)=>b.setAttribute('aria-current',i===a))};
   // avanza solo cada 7 segundos; se detiene en cuanto la persona lo toca
-  let reloj=quieto||n<2?0:setInterval(()=>{if(!document.hidden&&!$('promo').hidden&&!pista.matches(':hover'))ir(pista.scrollLeft>=maxi()-4?0:actual()+1)},7000);
+  let reloj=quieto||n<2?0:setInterval(()=>{if(!document.hidden&&!local.open&&!$('promo').hidden&&!pista.matches(':hover'))ir(pista.scrollLeft>=maxi()-4?0:actual()+1)},7000);
   const parar=()=>clearInterval(reloj);
   $('promo').addEventListener('pointerdown',parar);$('promo').addEventListener('focusin',parar);$('promo').addEventListener('wheel',parar,{passive:true});
   [...puntos.children].forEach((b,i)=>b.onclick=()=>ir(i));

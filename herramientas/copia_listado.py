@@ -2,7 +2,7 @@
 """Arma la copia de consulta del listado de Scanntech (la caja) que se guarda en Drive.
 
 Uso: python3 herramientas/copia_listado.py listado.zip valores.json salida.xlsx
-valores.json: lectura A1:H1000 de la planilla de precios, para marcar qué productos ya están en la lista.
+valores.json: lectura A1:I1000 de la planilla de precios, para marcar qué productos ya están en la lista.
 Imprime un JSON con el título que lleva el archivo en Drive. No guardar la salida en el repositorio: es público.
 """
 import io, json, sys, warnings

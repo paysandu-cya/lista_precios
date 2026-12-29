@@ -2,7 +2,7 @@
 """Compara la planilla de precios con index.html y aplica los cambios seguros.
 
 Uso: python3 herramientas/actualizar_precios.py valores.json [--simular] [--aceptar CODIGO ...]
-valores.json: respuesta de la lectura A1:H1000 de la planilla ({"values": [[...], ...]}).
+valores.json: respuesta de la lectura A1:I1000 de la planilla ({"values": [[...], ...]}).
 --aceptar: publica un precio frenado por salto grande, ya confirmado por el dueño.
 Imprime un JSON: publicados, frenados (queda lo que ya estaba en la web) y pendientes.
 Sale con código 2, sin tocar nada, si la planilla no se puede leer con confianza.
@@ -13,6 +13,7 @@ from pathlib import Path
 SALTO = 0.40
 MINIMO, MAXIMO = 10, 20000
 COLUMNAS = ["Categoría", "Código", "Producto", "Precio", "is_activated", "is_promo", "promo_posición", "descripción"]
+GRAMOS = "en_gramos"  # columna I: TRUE = la web muestra el precio por 100 g; FALSE = por kilo (o por unidad)
 HTML = Path(__file__).resolve().parent.parent / "index.html"
 
 
@@ -45,8 +46,10 @@ def main():
 
     datos = json.loads(Path(a.valores).read_text(encoding="utf-8"))
     filas = datos.get("values") or []
-    if not filas or [c.strip() for c in filas[0]] != COLUMNAS:
+    titulos = [c.strip() for c in filas[0]] if filas else []
+    if titulos not in (COLUMNAS, COLUMNAS + [GRAMOS]):
         fallar("Los títulos de las columnas de la planilla cambiaron")
+    con_gramos = GRAMOS in titulos
 
     html = HTML.read_bytes().decode("utf-8")
     D, d0, d1 = bloque(html, "const D=")
@@ -54,8 +57,10 @@ def main():
 
     hoja, repetidos = {}, set()
     publicados, frenados, pendientes = [], [], []
+    if not con_gramos:
+        pendientes.append("No se leyó la columna en_gramos (la lectura tiene que ser A1:I1000); la web sigue con las unidades que tenía")
     for f in filas[1:]:
-        f = [str(x).strip() for x in f] + [""] * (8 - len(f))
+        f = [str(x).strip() for x in f] + [""] * (9 - len(f))
         if not any(f):
             continue
         cod = f[1]
@@ -110,6 +115,18 @@ def main():
                 else:
                     p[3] = nuevo
                     publicados.append(f"{p[2]}: {sigue} → $ {nuevo}")
+        if con_gramos:
+            g = f[8].upper()
+            if g not in ("TRUE", "FALSE", "") or (g == "" and p[4] == "g"):
+                frenados.append(f"{p[2]}: en_gramos dice '{f[8]}'; tiene que ser TRUE o FALSE")
+            elif g == "TRUE" and p[4] == "u":
+                frenados.append(f"{p[2]}: se vende por unidad, no puede ir en gramos")
+            elif g == "TRUE" and p[4] != "g":
+                p[4] = "g"
+                publicados.append(f"{p[2]}: ahora se muestra por 100 g")
+            elif g == "FALSE" and p[4] == "g":
+                p[4] = "kg"
+                publicados.append(f"{p[2]}: ahora se muestra por kilo")
         if f[7] != desc.get(c, "").strip():
             if f[7]:
                 desc[c] = f[7]

@@ -111,4 +111,5 @@ def main():
     print(json.dumps({"listado": fecha, "cambios": cambios, "frenados": frenados, "no_estan_en_el_listado": sin_datos, "escribir": escribir}, ensure_ascii=False, indent=1))
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -392,7 +392,7 @@ if(promos.length){
     return `<p class="intro">${esc(m[1])}</p><ul>${it.map(x=>`<li>${esc(x).replace(/^([\d.,]+\s*(?:kg|g|unidades|u)?)(?=\s)/,'<b>$1</b>')}</li>`).join('')}</ul>`;
   };
   // códigos de los productos de cada pack (columna detalle-pack de la planilla), en el orden de la descripción
-  const TRAE={"pack1":["40","129","119","42"],"pack2":["42","40","29","119","130","129"],"pack3":["40","129","43","130","25","119"],"pack4":["42","40","29","25","119","130","129","23"]};
+  const TRAE={"pack1":["40","129","119","42","31"],"pack2":["42","40","29","119","130","129"],"pack3":["40","129","43","130","25","119"],"pack4":["42","40","29","25","119","130","129","23"]};
   const fotos=(p,f)=>{
     const t=(TRAE[p[1]]||[]).map(c=>P.find(x=>x[1]===c)).filter(x=>x&&IMG[x[1]]);
     if(!f||!t.length)return '';

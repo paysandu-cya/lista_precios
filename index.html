@@ -120,10 +120,9 @@ nav button:focus-visible{outline:3px solid var(--yel);outline-offset:-3px}
 .fotos::-webkit-scrollbar{display:none}
 .fotos:focus-visible{outline:3px solid var(--yel);outline-offset:-3px}
 .fotos figure{position:relative;flex:0 0 100%;height:100%;margin:0;scroll-snap-align:start;scroll-snap-stop:always}
-.ficha .fotos .prod img{inset:14px 0 auto;height:calc(100% - 92px);object-fit:contain}
-.fotos figcaption{position:absolute;z-index:1;inset:auto 16px 34px;text-align:center;color:#fff;font-weight:600;font-size:18px;line-height:22px;text-shadow:0 1px 3px rgba(0,0,0,.7)}
-.ficha .cab.varias::after{pointer-events:none;background:linear-gradient(180deg,rgba(48,48,48,0) calc(100% - 118px),rgba(48,48,48,.86) calc(100% - 62px),var(--card) 100%)}
-@media (max-height:480px){.ficha .fotos .prod img{inset:6px 0 auto;height:calc(100% - 58px)}.fotos figcaption{bottom:28px;font-size:15px;line-height:18px}.ficha .cab.varias::after{background:linear-gradient(180deg,rgba(48,48,48,0) calc(100% - 72px),rgba(48,48,48,.9) calc(100% - 46px),var(--card) 100%)}}
+.ficha .fotos .prod img{inset:16px 0 auto;height:calc(100% - 72px);object-fit:contain}
+.ficha .cab.varias::after{pointer-events:none;background:linear-gradient(180deg,rgba(48,48,48,0) calc(100% - 84px),rgba(48,48,48,.8) calc(100% - 38px),var(--card) 100%)}
+@media (max-height:480px){.ficha .fotos .prod img{inset:6px 0 auto;height:calc(100% - 44px)}.ficha .cab.varias::after{background:linear-gradient(180deg,rgba(48,48,48,0) calc(100% - 56px),rgba(48,48,48,.8) calc(100% - 32px),var(--card) 100%)}}
 .cab .puntos{position:absolute;z-index:1;inset:auto 0 0}
 .cab .puntos button{width:26px}
 .ficha .cuerpo{height:50%;padding:4px 20px 0;display:flex;flex-direction:column}
@@ -387,7 +386,7 @@ if(promos.length){
   const fotos=(p,f)=>{
     const t=(TRAE[p[1]]||[]).map(c=>P.find(x=>x[1]===c)).filter(x=>x&&IMG[x[1]]);
     if(!f||!t.length)return '';
-    return `<div class="cab varias"><div class="fotos" tabindex="0" role="group" aria-label="Fotos del pack y de sus productos"><figure><img src="${f}" alt="${esc(p[2])}"></figure>${t.map(x=>`<figure class="prod"><img src="${IMG[x[1]]}" alt=""><figcaption>${esc(x[2])}</figcaption></figure>`).join('')}</div><div class="puntos">${[p,...t].map(x=>`<button type="button" aria-label="Ver foto de ${esc(x[2])}"></button>`).join('')}</div></div>`;
+    return `<div class="cab varias"><div class="fotos" tabindex="0" role="group" aria-label="Fotos del pack y de sus productos"><figure><img src="${f}" alt="${esc(p[2])}"></figure>${t.map(x=>`<figure class="prod"><img src="${IMG[x[1]]}" alt="${esc(x[2])}"></figure>`).join('')}</div><div class="puntos">${[p,...t].map(x=>`<button type="button" aria-label="Ver foto de ${esc(x[2])}"></button>`).join('')}</div></div>`;
   };
   const moverFotos=()=>{
     const g=fichaC.querySelector('.fotos');if(!g)return;

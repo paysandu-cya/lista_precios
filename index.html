@@ -115,6 +115,17 @@ nav button:focus-visible{outline:3px solid var(--yel);outline-offset:-3px}
 .ficha .rueda{height:100%}
 .ficha .cab{height:50%}
 .ficha .cab.sin img{width:132px;height:132px;inset:calc(50% - 72px) auto auto calc(50% - 66px)}
+/* packs: foto del pack y, al deslizar, las de los productos que trae */
+.fotos{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.fotos::-webkit-scrollbar{display:none}
+.fotos:focus-visible{outline:3px solid var(--yel);outline-offset:-3px}
+.fotos figure{position:relative;flex:0 0 100%;height:100%;margin:0;scroll-snap-align:start;scroll-snap-stop:always}
+.ficha .fotos .prod img{inset:14px 0 auto;height:calc(100% - 92px);object-fit:contain}
+.fotos figcaption{position:absolute;z-index:1;inset:auto 16px 34px;text-align:center;color:#fff;font-weight:600;font-size:18px;line-height:22px;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.ficha .cab.varias::after{pointer-events:none;background:linear-gradient(180deg,rgba(48,48,48,0) calc(100% - 118px),rgba(48,48,48,.86) calc(100% - 62px),var(--card) 100%)}
+@media (max-height:480px){.ficha .fotos .prod img{inset:6px 0 auto;height:calc(100% - 58px)}.fotos figcaption{bottom:28px;font-size:15px;line-height:18px}.ficha .cab.varias::after{background:linear-gradient(180deg,rgba(48,48,48,0) calc(100% - 72px),rgba(48,48,48,.9) calc(100% - 46px),var(--card) 100%)}}
+.cab .puntos{position:absolute;z-index:1;inset:auto 0 0}
+.cab .puntos button{width:26px}
 .ficha .cuerpo{height:50%;padding:4px 20px 0;display:flex;flex-direction:column}
 .ficha .lista{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:16px}
 .ficha .lista.hay{-webkit-mask-image:linear-gradient(#000 calc(100% - 44px),transparent);mask-image:linear-gradient(#000 calc(100% - 44px),transparent)}
@@ -137,7 +148,7 @@ nav button:focus-visible{outline:3px solid var(--yel);outline-offset:-3px}
 .puntos button::before{content:"";width:10px;height:10px;border-radius:999px;background:#8a8a8a;transition:width .2s}
 .puntos button[aria-current=true]::before{width:24px;background:var(--yel)}
 @media (max-width:700px){.promo{padding-bottom:2px}}
-@media (min-width:701px){.puntos{display:none}}
+@media (min-width:701px){#puntos{display:none}}
 </style>
 <section class="promo wrap" id="promo" aria-label="Promociones" hidden>
 <h2>Promociones</h2>
@@ -371,10 +382,23 @@ if(promos.length){
     if(it.length<2)return `<p class="suelto">${esc(t)}</p>`;
     return `<p class="intro">${esc(m[1])}</p><ul>${it.map(x=>`<li>${esc(x).replace(/^([\d.,]+\s*(?:kg|g|unidades|u)?)(?=\s)/,'<b>$1</b>')}</li>`).join('')}</ul>`;
   };
+  // códigos de los productos de cada pack (columna detalle-pack de la planilla), en el orden de la descripción
+  const TRAE={"pack1":["40","129","119"],"pack2":["40","29","119","130","129"],"pack3":["40","129","43","130","119"],"pack4":["40","29","119","130","129"]};
+  const fotos=(p,f)=>{
+    const t=(TRAE[p[1]]||[]).map(c=>P.find(x=>x[1]===c)).filter(x=>x&&IMG[x[1]]);
+    if(!f||!t.length)return '';
+    return `<div class="cab varias"><div class="fotos" tabindex="0" role="group" aria-label="Fotos del pack y de sus productos"><figure><img src="${f}" alt="${esc(p[2])}"></figure>${t.map(x=>`<figure class="prod"><img src="${IMG[x[1]]}" alt=""><figcaption>${esc(x[2])}</figcaption></figure>`).join('')}</div><div class="puntos">${[p,...t].map(x=>`<button type="button" aria-label="Ver foto de ${esc(x[2])}"></button>`).join('')}</div></div>`;
+  };
+  const moverFotos=()=>{
+    const g=fichaC.querySelector('.fotos');if(!g)return;
+    const b=[...fichaC.querySelectorAll('.puntos button')], marca=()=>{const a=Math.round(g.scrollLeft/g.clientWidth);b.forEach((x,i)=>x.setAttribute('aria-current',i===a))};
+    b.forEach((x,i)=>x.onclick=()=>g.scrollTo({left:i*g.clientWidth,behavior:quieto?'auto':'smooth'}));
+    g.addEventListener('scroll',marca,{passive:true});marca();
+  };
   const abrir=p=>{
     const f=GRANDE[p[1]]||IMG[p[1]];
-    fichaC.innerHTML=(f?`<div class="cab"><img src="${f}" alt="${esc(p[2])}"></div>`:`<div class="cab sin">${icon}</div>`)+`<div class="cuerpo"><h2 id="fichaT">${esc(p[2])}</h2><div class="precio">${p[3]==null?'<span class="c">Consultar precio</span>':`<b>${monto(p)}</b> <small>${unidad(p)}</small>`}</div><div class="lista" tabindex="0">${detalle((desc[p[1]]||'').trim()||det[p[0]])}</div></div>`;
-    clearInterval(reloj);ficha.showModal();const li=fichaC.querySelector('.lista'), hay=()=>li.classList.toggle('hay',li.scrollHeight-li.scrollTop-li.clientHeight>4);li.onscroll=hay;hay();document.documentElement.style.overflow='hidden';
+    fichaC.innerHTML=(fotos(p,f)||(f?`<div class="cab"><img src="${f}" alt="${esc(p[2])}"></div>`:`<div class="cab sin">${icon}</div>`))+`<div class="cuerpo"><h2 id="fichaT">${esc(p[2])}</h2><div class="precio">${p[3]==null?'<span class="c">Consultar precio</span>':`<b>${monto(p)}</b> <small>${unidad(p)}</small>`}</div><div class="lista" tabindex="0">${detalle((desc[p[1]]||'').trim()||det[p[0]])}</div></div>`;
+    clearInterval(reloj);ficha.showModal();moverFotos();const li=fichaC.querySelector('.lista'), hay=()=>li.classList.toggle('hay',li.scrollHeight-li.scrollTop-li.clientHeight>4);li.onscroll=hay;hay();document.documentElement.style.overflow='hidden';
     try{history.pushState({ficha:1},'')}catch{}
   };
   ficha.addEventListener('close',()=>{document.documentElement.style.overflow='';try{if(history.state?.ficha)history.back()}catch{}});

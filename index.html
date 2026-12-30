@@ -234,8 +234,8 @@ for(const k of PACKS)IMG[k]="img/packs-002f1411.jpg";
 const desc={
 "pack4":"14 kg de carne: 1,5 kg de milanesas de pulpa, 1,5 kg de picada especial, 1 kg de cuadril sin hueso, 1 kg de carne para guiso, 2 kg de asado, 2 kg de supremas, 3 kg de muslos de pollo, 1 kg de bondiola y 1 kg de costilla.",
 "pack3":"11 kg de carne: 1 kg de picada especial, 1,5 kg de bondiola, 1 kg de milanesas empanadas, 3 kg de muslos de pollo, 1,5 kg de asado, 2 kg de suprema y 1 kg de corazón de cuadril.",
-"pack2":"8 kg de carne: 1 kg de milanesas tiernizadas, 1 kg de picada especial, 1 kg de cuadril sin hueso, 2 kg de supremas, 2 kg de muslo y 1 kg de bondiola.",
-"pack1":"5 kg de carne: 1 kg de picada especial, 1 kg de bondiola, 1 kg de suprema, 1 kg de milanesa tiernizada y 1 kg de pulpa sin hueso."};
+"pack2":"8 kg de carne: 1 kg de milanesas de novillo, 1 kg de picada especial, 1 kg de cuadril sin hueso, 2 kg de supremas, 2 kg de muslo y 1 kg de bondiola.",
+"pack1":"5 kg de carne: 1 kg de picada especial, 1 kg de bondiola, 1 kg de suprema, 1 kg de milanesas de novillo y 1 kg de pulpa sin hueso."};
 const det={vaca:'Corte de carne vacuna fresca, cortado en el momento.',premium:'Carne seleccionada de calidad superior.',aves:'Pollo fresco de primera calidad.',cerdo:'Carne de cerdo fresca.',ovinos:'Carne ovina fresca.',achuras:'Achuras frescas, limpias y listas para cocinar.',chacinados:'Ideal para la parrilla.',especialidades:'Preparado en la carnicería, listo para cocinar.',fiambres:'Se vende al corte, en la cantidad que quieras.',packs:'Pack de carnes surtidas.'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -392,7 +392,7 @@ if(promos.length){
     return `<p class="intro">${esc(m[1])}</p><ul>${it.map(x=>`<li>${esc(x).replace(/^([\d.,]+\s*(?:kg|g|unidades|u)?)(?=\s)/,'<b>$1</b>')}</li>`).join('')}</ul>`;
   };
   // códigos de los productos de cada pack (columna detalle-pack de la planilla), en el orden de la descripción
-  const TRAE={"pack1":["40","129","119"],"pack2":["40","29","119","130","129"],"pack3":["40","129","43","130","119"],"pack4":["40","29","119","130","129"]};
+  const TRAE={"pack1":["40","129","119","42"],"pack2":["42","40","29","119","130","129"],"pack3":["40","129","43","130","119"],"pack4":["40","29","119","130","129"]};
   const fotos=(p,f)=>{
     const t=(TRAE[p[1]]||[]).map(c=>P.find(x=>x[1]===c)).filter(x=>x&&IMG[x[1]]);
     if(!f||!t.length)return '';

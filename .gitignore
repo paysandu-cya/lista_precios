@@ -1,1 +1,8 @@
 __pycache__/
+
+# Listados de la caja y copias de la planilla: nunca van al repositorio publico
+*.[xX][lL][sS]
+*.[xX][lL][sS][xXmMbB]
+*.[cC][sS][vV]
+*.[zZ][iI][pP]
+[vV]alores*.json
